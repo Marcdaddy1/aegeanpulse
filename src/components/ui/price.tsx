@@ -80,6 +80,19 @@ export function StarterPrice({ className }: { className?: string }) {
   return <span className={className}>{starterPrice(currency)}</span>;
 }
 
+/** A fixed regional price point (like PricingTier.prices): picks the visitor's
+ *  currency's own figure, so $65 shows as $65, not as "$49" from the £49 price. */
+export function PricePoint({
+  prices,
+  className,
+}: {
+  prices: Record<CurrencyCode, number>;
+  className?: string;
+}) {
+  const currency = useCurrency();
+  return <span className={className}>{formatPrice(prices[currency], currency)}</span>;
+}
+
 /** Any amount formatted in the visitor's local currency. */
 export function Price({
   amount,

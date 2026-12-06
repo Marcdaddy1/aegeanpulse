@@ -38,6 +38,7 @@ export const NAV_ITEMS: NavItem[] = [
 export const FOOTER_NAV: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
+  { label: "Property Reveals", href: "/property-reveals" },
   { label: "Pricing", href: "/pricing" },
   { label: "AI Tools", href: "/ai-tools" },
   { label: "AI News", href: "/ai-news" },
