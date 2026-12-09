@@ -2,9 +2,10 @@
 // Source of truth for the /property-reveals page. Prices are fixed regional
 // price points like src/data/pricing.ts (no live FX).
 //
-// DRAFT 6 Dec 2026, waiting on Marcus's approval: the prices, the turnaround
-// and the "pay after we check your photo" rule are proposals from
-// projects/content/change-studio/reports/2026-11-12-pre-monetisation-revenue-ideas.md.
+// Prices, turnaround and the "pay after we check your photo" rule approved by
+// Marcus on 9 Dec 2026 (from the 12 Nov revenue-ideas write-up). Payment is a
+// Payment Link from the AegeanPulse business account, sent by hand after the
+// photo check; no upload form until orders justify one.
 
 import type { CurrencyCode } from "@/data/pricing";
 import type { FAQ } from "@/data/faqs";
