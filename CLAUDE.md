@@ -135,6 +135,6 @@ SEO infrastructure (file-convention):
 
 ## Deploy notes (beyond the runbook above)
 
-- Runs in Docker (`/docker/aegeanpulse/docker-compose.yml`, host port 3001) behind Caddy (`/etc/caddy/Caddyfile`).
+- Runs in Docker (`/docker/aegeanpulse/docker-compose.yml`, host port 3001) behind Caddy (`/etc/caddy/Caddyfile`, which imports `aegeanpulse-upstream.caddy`; the deploy script rewrites the port in it).
 - Geo pricing on the VPS: the `proxy.ts` geo header won't fire without Vercel/Cloudflare, so `price.tsx` uses the browser's time zone, defaulting to GBP. To also enable server-side geo, put Cloudflare (free) in front of the VPS — it sends `CF-IPCountry`, which `proxy.ts` already reads.
 - Local dev follows your machine's time zone (GBP in the UK); set the `ap_country` cookie in DevTools, or a Playwright `timezoneId`, to test EUR/USD.

@@ -2,10 +2,13 @@
 # Deploys aegeanpulse.com with no visible downtime. Runs on the VPS:
 #   bash /var/lib/docker/volumes/aegeanpulse_app_data/_data/scripts/deploy.sh
 #
-# The new version is installed, built and tested in a separate folder while the
-# live site keeps running. Only then is it swapped in, which stops the site for a
-# second or two; Caddy (lb_try_duration) holds requests during that gap. If the
-# new version doesn't answer after the swap, the previous one is put back.
+# 1. The new version is installed, built and tested in a separate folder, on port
+#    3011, while the live site (port 3001) keeps running.
+# 2. Caddy is pointed at 3011, so visitors are on the new version already.
+# 3. The live container is updated and restarted with nobody on it, then Caddy is
+#    pointed back at 3001.
+# A failed build changes nothing. If the updated live container doesn't answer,
+# the previous version is put back.
 #
 # The Tuesday cron runs this too: date-gated articles need a weekly rebuild.
 set -euo pipefail
@@ -14,6 +17,8 @@ LIVE=/var/lib/docker/volumes/aegeanpulse_app_data/_data
 BASE=/opt/aegeanpulse-build
 STAGE=$BASE/app
 PREV=$BASE/previous
+NEXT=$BASE/incoming
+UPSTREAM=/etc/caddy/aegeanpulse-upstream.caddy
 IMAGE=node:22-alpine
 APP=aegeanpulse-app-1
 TEST=aegeanpulse-staging
@@ -35,20 +40,34 @@ healthy() {
   done
 }
 
-stop_test() { docker stop -t 2 "$TEST" >/dev/null 2>&1 || true; }
+stop_test() { docker stop -t 20 "$TEST" >/dev/null 2>&1 || true; }
 
-# If the script dies halfway through the swap, never leave the site stopped:
-# fill any gap from the previous version and start it again.
+# Points Caddy at a port. A reload is graceful: requests in progress finish.
+route() {
+  sed -i -E "s/127\.0\.0\.1:[0-9]+/127.0.0.1:$1/" "$UPSTREAM"
+  caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1
+  systemctl reload caddy
+  log "visitors are on port $1"
+}
+
+# If the script dies halfway through the swap, visitors stay on the new version
+# until the live container is back.
 swapping=0
 cleanup() {
+  if [ "$swapping" = 1 ]; then
+    log "interrupted during the swap, bringing the live container back"
+    local d
+    for d in .next node_modules; do
+      [ -d "$LIVE/$d" ] || mv "$PREV/$d" "$LIVE/$d" || true
+    done
+    docker start "$APP" >/dev/null || true
+    if ! healthy 3001; then
+      log "port 3001 is not answering, so $TEST on 3011 keeps serving visitors"
+      return 0
+    fi
+    route 3001 || return 0
+  fi
   stop_test
-  [ "$swapping" = 1 ] || return 0
-  log "interrupted during the swap, bringing the site back"
-  local d
-  for d in .next node_modules; do
-    [ -d "$LIVE/$d" ] || mv "$PREV/$d" "$LIVE/$d" || true
-  done
-  docker start "$APP" >/dev/null || true
 }
 
 # Everything is inside main() so that the git pull below can replace this file
@@ -59,6 +78,13 @@ main() {
   trap cleanup EXIT
   trap 'exit 1' HUP INT TERM
 
+  # Left over from an interrupted deploy: get visitors off the test container first.
+  if grep -q ':3011' "$UPSTREAM"; then
+    healthy 3001 || { log "visitors are on $TEST and port 3001 is down: fix that first"; trap - EXIT; exit 1; }
+    route 3001
+  fi
+  stop_test
+
   git -C "$LIVE" pull --ff-only
   log "deploying $(git -C "$LIVE" log --oneline -1)"
 
@@ -68,46 +94,43 @@ main() {
   chmod 700 "$BASE"
   rsync -a --delete --exclude=/node_modules --exclude=/.next --exclude=/.git "$LIVE/" "$STAGE/"
 
+  # The last deploy hard-linked these into the live folder, so never build over them.
+  rm -rf "$STAGE/.next" "$STAGE/node_modules"
+
   log "installing and building (the live site is untouched)"
-  docker run --rm -v "$STAGE:/app" -v "$BASE/npm-cache:/root/.npm" -w /app "$IMAGE" \
+  docker run --rm --cpu-shares 256 -v "$STAGE:/app" -v "$BASE/npm-cache:/root/.npm" -w /app "$IMAGE" \
     sh -lc "npm ci --no-audit --no-fund && npm run build"
 
   log "testing the new build"
-  stop_test
   docker run -d --rm --name "$TEST" -v "$STAGE:/app" -w /app -p 127.0.0.1:3011:3000 "$IMAGE" \
     node_modules/.bin/next start --hostname 0.0.0.0 --port 3000 >/dev/null
   healthy 3011 || { docker logs --tail 30 "$TEST" || true; log "FAILED: new build is broken, live site unchanged"; exit 1; }
-  stop_test
 
   log "swapping it in"
-  # Only the build output of the version before last is cleared.
-  rm -rf "$PREV/.next" "$PREV/node_modules"
-  local start
-  start=$(date +%s%N)
+  # Only build output is cleared here. Hard links, so the copy is instant.
+  rm -rf "$PREV/.next" "$PREV/node_modules" "$NEXT/.next" "$NEXT/node_modules"
+  mkdir -p "$NEXT"
+  cp -al "$STAGE/.next" "$STAGE/node_modules" "$NEXT/"
+
   swapping=1
-  docker stop -t 5 "$APP" >/dev/null
+  route 3011
+  docker stop -t 20 "$APP" >/dev/null
   mv "$LIVE/.next" "$LIVE/node_modules" "$PREV/"
-  mv "$STAGE/.next" "$STAGE/node_modules" "$LIVE/"
+  mv "$NEXT/.next" "$NEXT/node_modules" "$LIVE/"
   docker start "$APP" >/dev/null
-  swapping=0
 
   if ! healthy 3001; then
-    log "new version is not answering, putting the previous one back"
+    log "the live container is not answering, putting the previous version back"
     docker logs --tail 30 "$APP" || true
-    swapping=1
     docker stop -t 5 "$APP" >/dev/null || true
-    mv "$LIVE/.next" "$LIVE/node_modules" "$STAGE/"
+    mv "$LIVE/.next" "$LIVE/node_modules" "$NEXT/"
     mv "$PREV/.next" "$PREV/node_modules" "$LIVE/"
-    docker start "$APP" >/dev/null
-    swapping=0
-    if healthy 3001; then
-      log "FAILED: the previous version is back online"
-    else
-      log "FAILED: the previous version is not answering either"
-    fi
-    exit 1
+    log "FAILED: this deploy was undone"
+    exit 1 # cleanup starts the previous version and moves visitors to it
   fi
-  log "live; swap and checks took $((($(date +%s%N) - start) / 1000000)) ms"
+  route 3001
+  swapping=0
+  log "live"
   exit 0
 }
 

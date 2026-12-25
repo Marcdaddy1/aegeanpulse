@@ -114,7 +114,8 @@ bash /var/lib/docker/volumes/aegeanpulse_app_data/_data/scripts/deploy.sh
 ```
 
 - **The site stays up.** The script (`scripts/deploy.sh`, new 25 Dec 2026) installs, builds and tests the new version in
-  `/opt/aegeanpulse-build` while the live one keeps running, then swaps it in. Caddy holds requests during the swap.
+  `/opt/aegeanpulse-build` on port 3011, moves visitors to it, updates the live container on 3001, then moves them back.
+  Caddy's port for the site is in `/etc/caddy/aegeanpulse-upstream.caddy`; normally it says 3001.
 - A failed build changes nothing. If the new version doesn't answer after the swap, the script puts the old one back.
 - **`git pull && docker restart` no longer deploys anything**: a restart now just starts the version already built.
 - The Tuesday 07:05 UTC cron runs the same script. Log: `/var/log/aegeanpulse-deploy.log`.
