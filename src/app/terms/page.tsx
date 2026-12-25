@@ -23,7 +23,8 @@ const SECTIONS: { heading: string; paragraphs: string[]; list?: string[] }[] = [
   {
     heading: "Our services",
     paragraphs: [
-      `${SITE_NAME} provides AI automation, agent, and website-building services for small businesses, delivered under the packages described on our Pricing and Services pages. Specific deliverables, timelines, and scope for a paid engagement are agreed separately in writing (for example, in a proposal, invoice, or statement of work) and take precedence over the general descriptions on this site.`,
+      `${SITE_NAME} provides AI automation, agent, website-building, and ad content services for small businesses. Some are delivered under the packages described on our Pricing and Services pages. Others, including ad content, are quoted per project. Specific deliverables, timelines, and scope for a paid engagement are agreed separately in writing (for example, in a proposal, invoice, or statement of work) and take precedence over the general descriptions on this site.`,
+      "Ad content is made using AI tools. We agree the scope and price with you in writing before any work starts. Please check each ad before you publish it, including any claims it makes about your business, products or prices.",
     ],
   },
   {
@@ -98,7 +99,7 @@ export default function TermsPage() {
       />
       <Container size="narrow" className="py-16 md:py-20">
         <Reveal>
-          <p className="text-sm text-muted">Last updated: September 2026</p>
+          <p className="text-sm text-muted">Last updated: December 2026</p>
           <div className="mt-10 space-y-10">
             {SECTIONS.map((section) => (
               <section key={section.heading}>
