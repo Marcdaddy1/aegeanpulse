@@ -37,12 +37,27 @@ healthy() {
 
 stop_test() { docker stop -t 2 "$TEST" >/dev/null 2>&1 || true; }
 
+# If the script dies halfway through the swap, never leave the site stopped:
+# fill any gap from the previous version and start it again.
+swapping=0
+cleanup() {
+  stop_test
+  [ "$swapping" = 1 ] || return 0
+  log "interrupted during the swap, bringing the site back"
+  local d
+  for d in .next node_modules; do
+    [ -d "$LIVE/$d" ] || mv "$PREV/$d" "$LIVE/$d" || true
+  done
+  docker start "$APP" >/dev/null || true
+}
+
 # Everything is inside main() so that the git pull below can replace this file
 # while it runs: bash has already read the whole function.
 main() {
   exec 9>/var/lock/aegeanpulse-deploy.lock
   flock -n 9 || { log "another deploy is already running"; exit 1; }
-  trap stop_test EXIT
+  trap cleanup EXIT
+  trap 'exit 1' HUP INT TERM
 
   git -C "$LIVE" pull --ff-only
   log "deploying $(git -C "$LIVE" log --oneline -1)"
@@ -69,18 +84,22 @@ main() {
   rm -rf "$PREV/.next" "$PREV/node_modules"
   local start
   start=$(date +%s%N)
+  swapping=1
   docker stop -t 5 "$APP" >/dev/null
   mv "$LIVE/.next" "$LIVE/node_modules" "$PREV/"
   mv "$STAGE/.next" "$STAGE/node_modules" "$LIVE/"
   docker start "$APP" >/dev/null
+  swapping=0
 
   if ! healthy 3001; then
     log "new version is not answering, putting the previous one back"
     docker logs --tail 30 "$APP" || true
+    swapping=1
     docker stop -t 5 "$APP" >/dev/null || true
     mv "$LIVE/.next" "$LIVE/node_modules" "$STAGE/"
     mv "$PREV/.next" "$PREV/node_modules" "$LIVE/"
     docker start "$APP" >/dev/null
+    swapping=0
     if healthy 3001; then
       log "FAILED: the previous version is back online"
     else
