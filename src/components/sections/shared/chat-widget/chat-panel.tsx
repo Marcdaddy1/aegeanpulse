@@ -96,7 +96,7 @@ export function ChatPanel({
             <div
               id={i === 0 ? "chat-greeting" : undefined}
               className={cn(
-                "max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
+                "max-w-[85%] whitespace-pre-line break-words rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
                 m.role === "user"
                   ? "bg-accent text-accent-foreground"
                   : "border border-border bg-background text-foreground",

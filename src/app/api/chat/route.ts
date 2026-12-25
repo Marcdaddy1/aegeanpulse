@@ -16,7 +16,9 @@ const MAX_RESPONSE_TOKENS = 4096;
 // Bound cost per request: each tool round is another Claude call.
 const MAX_TOOL_ROUNDS = 4;
 const MAX_AVAILABILITY_DAYS = 14;
-const MAX_SLOTS_PER_DAY = 8;
+// A full day of half-hour slots. At 8 the bot only saw mornings and told
+// visitors nothing was free after 12:30.
+const MAX_SLOTS_PER_DAY = 48;
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -99,8 +101,7 @@ async function runTool(
       new Date(startMs).toISOString(),
       new Date(endMs).toISOString(),
     );
-    // Compact the payload: cap slots per day so a wide-open calendar doesn't
-    // balloon the token count.
+    // Compact the payload: start times only, with a cap as a safety net.
     const compact: Record<string, string[]> = {};
     for (const [date, entries] of Object.entries(slots)) {
       compact[date] = entries.slice(0, MAX_SLOTS_PER_DAY).map((e) => e.start);
