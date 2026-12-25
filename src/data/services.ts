@@ -6,6 +6,7 @@ import {
   LineChart,
   GraduationCap,
   ShieldCheck,
+  Megaphone,
 } from "lucide-react";
 
 export interface Service {
@@ -16,6 +17,9 @@ export interface Service {
   audience: string;
   deliverables: string[];
   outcomes: string[];
+  /** Priced per project, not covered by a package on /pricing. Swaps the
+   *  "from £499" line on the service page and tells the chatbot not to quote one. */
+  quoted?: boolean;
 }
 
 export const SERVICES: Service[] = [
@@ -138,6 +142,27 @@ export const SERVICES: Service[] = [
       "Reduced privacy, legal, and reputational risk",
       "Clear ownership and oversight for every system",
     ],
+  },
+  {
+    slug: "ad-content",
+    icon: Megaphone,
+    title: "Ad Content",
+    short:
+      "Video and image ads for your business, made with AI and ready to post.",
+    audience:
+      "Small businesses that want to advertise regularly but don't have the time or budget for a film shoot.",
+    deliverables: [
+      "Short video ads made from your product photos, your website or a simple brief",
+      "Image ads in the sizes each platform asks for",
+      "Headlines and captions written in your voice",
+      "More than one version of an ad, so you can see which works",
+    ],
+    outcomes: [
+      "Finished ads you can post yourself or hand to whoever runs your campaigns",
+      "New ads without booking a film crew",
+      "The same look and wording on every platform",
+    ],
+    quoted: true,
   },
 ];
 

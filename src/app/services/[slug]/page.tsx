@@ -150,8 +150,17 @@ export default async function ServicePage({
 
               <div className="mt-8 rounded-2xl border border-border bg-accent-soft/40 p-6">
                 <p className="text-sm text-muted">
-                  Fixed-scope engagements from{" "}
-                  <StarterPrice className="font-semibold text-foreground" />.
+                  {service.quoted ? (
+                    <>
+                      Quoted per project. You see the scope and the price in
+                      writing before any work starts.
+                    </>
+                  ) : (
+                    <>
+                      Fixed-scope engagements from{" "}
+                      <StarterPrice className="font-semibold text-foreground" />.
+                    </>
+                  )}
                 </p>
                 <Button href={CAL_URL} external size="md" className="mt-4">
                   Book a consultation

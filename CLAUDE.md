@@ -22,7 +22,7 @@ _Last updated: 2026-09-14._
 
 **SEO (completed 2026-06-18):**
 - Homepage H1 → "AI Automation Services for Small Businesses"; keyword-first `<title>` and meta description.
-- Standalone `/services/[slug]` pages (6 routes) — each indexable, with own metadata, breadcrumb, and `Service` JSON-LD.
+- Standalone `/services/[slug]` pages (7 routes) — each indexable, with own metadata, breadcrumb, and `Service` JSON-LD.
 - `/pricing` page with `PricingTier` cards, accordion FAQ, `FAQPage` + `BreadcrumbList` JSON-LD.
 - `FAQPage` JSON-LD on homepage (general AI FAQs) and `/services` (service FAQs).
 - `Person` JSON-LD on `/about` for Marcus Aragbaye (founder, LinkedIn sameAs) wired into the `Organization` schema site-wide.
@@ -81,7 +81,7 @@ npm run build    # production build — also runs full TypeScript check + static
 npm run lint     # ESLint (eslint-config-next); CI-clean is expected
 ```
 
-There is no test suite. `npm run build` is the primary correctness gate: it type-checks every file and statically generates all routes (currently 31 pages — including 6 `/services/[slug]` and 11 `/ai-news/[slug]` SSG pages), so a green build catches client/server boundary errors and broken `generateStaticParams`.
+There is no test suite. `npm run build` is the primary correctness gate: it type-checks every file and statically generates all routes (currently 31 pages — including 7 `/services/[slug]` and 11 `/ai-news/[slug]` SSG pages), so a green build catches client/server boundary errors and broken `generateStaticParams`.
 
 ## Critical: this is Next.js 16, not earlier versions
 
@@ -99,7 +99,7 @@ APIs differ from older Next.js (see `AGENTS.md`). Bundled docs live in `node_mod
 
 Key data files:
 - `src/data/site.ts` — `SITE_NAME`, `SITE_URL`, `CAL_URL`, `CONTACT_EMAIL`, `NAV_ITEMS`, `FOOTER_NAV`, `FOUNDER`
-- `src/data/services.ts` — `SERVICES[]` (slug, icon, title, short, audience, deliverables, outcomes)
+- `src/data/services.ts` — `SERVICES[]` (slug, icon, title, short, audience, deliverables, outcomes, optional `quoted` for services priced per project)
 - `src/data/pricing.ts` — `PRICE_PROFILES` (GBP/EUR/USD), `PRICING_TIERS[]` (Discovery £499 / Builder £2,499 / Growth Partner £799 per month), `currencyForCountry`, `formatPrice`
 - `src/data/faqs.ts` — `HOME_FAQS`, `PRICING_FAQS`, `SERVICES_FAQS`
 - `src/data/articles.ts` — article types + `ARTICLE_CATEGORIES` (client-safe; article content lives in `src/content/articles/*.md`)
@@ -125,7 +125,7 @@ SSR always renders `DEFAULT_CURRENCY` (GBP, the real price list) to avoid hydrat
 
 ## Routes
 
-Real App Router pages: `/`, `/services`, `/services/[slug]` (6 SSG pages), `/pricing`, `/ai-tools`, `/ai-news`, `/ai-news/[slug]` (11 SSG pages), `/about`, `/contact`, `/privacy`, plus `not-found.tsx`. Solutions is **not** a route — it's a home-page section anchored at `/#solutions`.
+Real App Router pages: `/`, `/services`, `/services/[slug]` (7 SSG pages), `/pricing`, `/ai-tools`, `/ai-news`, `/ai-news/[slug]` (11 SSG pages), `/about`, `/contact`, `/privacy`, plus `not-found.tsx`. Solutions is **not** a route — it's a home-page section anchored at `/#solutions`.
 
 SEO infrastructure (file-convention):
 - `sitemap.ts` — includes `/`, `/services`, `/pricing`, all `/services/[slug]`, all `/ai-news/[slug]`

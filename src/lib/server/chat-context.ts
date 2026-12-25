@@ -14,7 +14,11 @@ import { SITE_NAME, TAGLINE, CAL_URL, CONTACT_EMAIL, FOUNDER } from "@/data/site
 function formatServices(): string {
   return SERVICES.map(
     (s) =>
-      `- ${s.title} (slug: ${s.slug}): ${s.short} Who it's for: ${s.audience}`,
+      `- ${s.title} (slug: ${s.slug}): ${s.short} Who it's for: ${s.audience}${
+        s.quoted
+          ? " Pricing: quoted per project after a free call; not part of the packages below, so never give a figure."
+          : ""
+      }`,
   ).join("\n");
 }
 

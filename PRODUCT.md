@@ -20,8 +20,8 @@ what does it cost, and what happens next?" — never how the technology works.
 ## Product Purpose
 
 aegeanpulse.com is the shop window and lead engine for AegeanPulse, an AI agency run by
-Marcus Aragbaye that builds AI agents, automations and smart websites for small
-businesses. The site exists to turn a visitor into a booked 30-minute strategy call
+Marcus Aragbaye that builds AI agents, automations, smart websites and ad content for
+small businesses. Ad content is quoted per project; no package covers it. The site exists to turn a visitor into a booked 30-minute strategy call
 (Cal.com, `ai-strategy-consultation`) or a newsletter subscriber.
 
 Success: booked calls, newsletter sign-ups, and articles that get read and shared from
@@ -61,7 +61,7 @@ that isn't listed there.
   a Hostinger VPS (see `CLAUDE.md`).
 - Prices show in GBP, EUR or USD by visitor location from fixed price points; UK
   English, GBP first.
-- Routes: home, services (6 service pages), pricing, AI tools directory, AI news
+- Routes: home, services (7 service pages), pricing, AI tools directory, AI news
   articles, about, contact, privacy, terms.
 - Newsletter sign-up requires explicit consent (UK GDPR).
 - Articles are markdown with `## ` headings and one paragraph per line; no inline links.

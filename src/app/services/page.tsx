@@ -12,11 +12,12 @@ import { FaqSection } from "@/components/sections/shared/faq-section";
 import { SERVICES } from "@/data/services";
 import { SERVICES_FAQS } from "@/data/faqs";
 import { CAL_URL, SITE_URL } from "@/data/site";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "AI Services for Small Businesses",
   description:
-    "AI strategy, custom solution design, implementation, support, training, and governance — practical, fixed-scope AI services for small businesses.",
+    "AI strategy, custom solution design, implementation, support, training, governance, and ad content — practical, fixed-scope AI services for small businesses.",
   alternates: { canonical: "/services" },
 };
 
@@ -67,6 +68,10 @@ const servicesJsonLd = {
 };
 
 export default function ServicesPage() {
+  // Seven cards leave one alone in both the two- and three-column grids, so that
+  // last card takes the whole row and lays out sideways.
+  const lastFillsRow = SERVICES.length % 6 === 1;
+
   return (
     <>
       <script
@@ -93,30 +98,49 @@ export default function ServicesPage() {
           <SolutionsCrossLink />
         </div>
         <Stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {SERVICES.map((service) => (
-            <StaggerItem key={service.slug} className="h-full">
-              <Link href={`/services/${service.slug}`} className="block h-full">
-                <Card hover className="flex h-full flex-col">
-                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft text-accent transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
-                    <service.icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <h2 className="mt-5 font-display text-xl font-semibold text-foreground">
-                    {service.title}
-                  </h2>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
-                    {service.short}
-                  </p>
-                  <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent transition-colors group-hover:text-accent-strong">
-                    Learn more
-                    <ArrowRight
-                      className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </span>
-                </Card>
-              </Link>
-            </StaggerItem>
-          ))}
+          {SERVICES.map((service, i) => {
+            const wide = lastFillsRow && i === SERVICES.length - 1;
+            return (
+              <StaggerItem
+                key={service.slug}
+                className={cn("h-full", wide && "sm:col-span-2 lg:col-span-3")}
+              >
+                <Link href={`/services/${service.slug}`} className="block h-full">
+                  <Card
+                    hover
+                    className={cn(
+                      "flex h-full flex-col",
+                      wide && "sm:flex-row sm:items-center sm:gap-6",
+                    )}
+                  >
+                    <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
+                      <service.icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div className={cn("mt-5 flex-1", wide && "sm:mt-0")}>
+                      <h2 className="font-display text-xl font-semibold text-foreground">
+                        {service.title}
+                      </h2>
+                      <p className="mt-2 text-sm leading-relaxed text-muted">
+                        {service.short}
+                      </p>
+                    </div>
+                    <span
+                      className={cn(
+                        "mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent transition-colors group-hover:text-accent-strong",
+                        wide && "sm:mt-0",
+                      )}
+                    >
+                      Learn more
+                      <ArrowRight
+                        className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </Card>
+                </Link>
+              </StaggerItem>
+            );
+          })}
         </Stagger>
       </Container>
 
