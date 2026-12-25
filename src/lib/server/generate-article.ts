@@ -93,10 +93,12 @@ export async function generateDraft(): Promise<DraftResult | null> {
   const client = getAnthropicClient();
   const response = await client.messages.create({
     model: CLAUDE_MODEL,
-    max_tokens: 8000,
+    max_tokens: 16000,
+    output_config: { effort: "medium" },
     messages: [{ role: "user", content: draftPrompt(topic) }],
     tools: [ARTICLE_TOOL],
-    tool_choice: { type: "tool", name: "write_article" },
+    // Forcing a named tool is a 400 on this model; the prompt asks for it instead.
+    tool_choice: { type: "auto" },
   });
 
   const toolBlock = response.content.find((b) => b.type === "tool_use");

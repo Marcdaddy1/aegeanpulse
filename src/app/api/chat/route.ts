@@ -11,7 +11,8 @@ import { calConfigured, getAvailability, createBooking } from "@/lib/server/cal"
 
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_TURNS = 20;
-const MAX_RESPONSE_TOKENS = 1024;
+// Covers thinking as well as the reply: this model always thinks a little first.
+const MAX_RESPONSE_TOKENS = 4096;
 // Bound cost per request: each tool round is another Claude call.
 const MAX_TOOL_ROUNDS = 4;
 const MAX_AVAILABILITY_DAYS = 14;
@@ -205,6 +206,7 @@ export async function POST(request: Request) {
     let response = await client.messages.create({
       model: CLAUDE_MODEL,
       max_tokens: MAX_RESPONSE_TOKENS,
+      output_config: { effort: "low" },
       system,
       messages: convo,
       ...(bookingEnabled ? { tools: BOOKING_TOOLS } : {}),
@@ -235,6 +237,7 @@ export async function POST(request: Request) {
       response = await client.messages.create({
         model: CLAUDE_MODEL,
         max_tokens: MAX_RESPONSE_TOKENS,
+        output_config: { effort: "low" },
         system,
         messages: convo,
         ...(bookingEnabled ? { tools: BOOKING_TOOLS } : {}),
