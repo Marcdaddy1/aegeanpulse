@@ -110,13 +110,15 @@ address refuses logins (`Permission denied (publickey)`). Tailscale SSH needs no
 Docker Manager → Terminal button at the top.
 
 ```bash
-cd /var/lib/docker/volumes/aegeanpulse_app_data/_data && git pull && docker exec aegeanpulse-app-1 npm run build && docker restart aegeanpulse-app-1
+bash /var/lib/docker/volumes/aegeanpulse_app_data/_data/scripts/deploy.sh
 ```
 
-- The site **returns 502 while the container restarts**. It reinstalls every package and builds again before it answers: usually a minute or two, but about 7 minutes on 25 Dec, when the install was slow.
-- `&&` means a failed build never restarts the container.
-- **The build step is not optional.** `git pull && docker restart` alone serves the
-  old `.next` output and changes nothing.
+- **The site stays up.** The script (`scripts/deploy.sh`, new 25 Dec 2026) installs, builds and tests the new version in
+  `/opt/aegeanpulse-build` while the live one keeps running, then swaps it in. Caddy holds requests during the swap.
+- A failed build changes nothing. If the new version doesn't answer after the swap, the script puts the old one back.
+- **`git pull && docker restart` no longer deploys anything**: a restart now just starts the version already built.
+- The Tuesday 07:05 UTC cron runs the same script. Log: `/var/log/aegeanpulse-deploy.log`.
+- Changed `.env.local` on the server? `docker restart aegeanpulse-app-1` is enough, and takes a couple of seconds.
 
 **Verify after deploying** (the timestamp should be today):
 
